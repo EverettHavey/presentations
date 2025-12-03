@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation: Urban Giggle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+        }
+        
+        /* Typography Clamps for Mobile Responsiveness */
+        .slide-title {
+            /* Shrinks to 2.5rem on mobile, grows to 6rem on desktop */
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            line-height: 1.1;
+        }
+        .slide-content {
+            /* Shrinks to 1.25rem on mobile, grows to 3rem on desktop */
+            font-size: clamp(1.25rem, 4vw, 3rem);
+            line-height: 1.4;
+        }
+
+        /* Animation */
+        .slide-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile specific fixes */
+        #slide-container {
+            /* Ensure text doesn't touch edges on mobile */
+            padding-left: 1rem;
+            padding-right: 1rem;
+            /* Add padding top to avoid overlapping top buttons on very small screens */
+            padding-top: 4rem; 
+        }
+    </style>
+</head>
+<body class="text-white h-screen w-screen overflow-hidden relative">
+
+    <!-- Scrollable Container for Mobile Landscape/Small Screens -->
+    <div id="presentation-view" class="w-full h-full overflow-y-auto flex flex-col items-center justify-center p-4">
+        
+        <!-- Slide Content Area -->
+        <div id="slide-container" class="w-full max-w-6xl text-center mb-16 sm:mb-0">
+            <!-- Content Injected via JS -->
+        </div>
+
+    </div>
+
+    <!-- Navigation Controls (Fixed) -->
+    <!-- Positioned at top-right for Desktop, but usable on mobile -->
+    <div class="fixed top-4 right-4 z-50 flex gap-2">
+        <button onclick="navigateSlide(-1)" class="p-3 bg-indigo-600/90 backdrop-blur-sm text-white rounded-full shadow-lg hover:bg-indigo-500 active:scale-95 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+        </button>
+        <button onclick="navigateSlide(1)" class="p-3 bg-indigo-600/90 backdrop-blur-sm text-white rounded-full shadow-lg hover:bg-indigo-500 active:scale-95 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        </button>
+    </div>
+
+    <!-- Exit Button (Fixed Bottom Left) -->
+    <a href="index.html" class="fixed bottom-4 left-4 z-50 flex items-center gap-2 text-gray-400 hover:text-red-400 transition bg-black/50 p-2 rounded-lg backdrop-blur-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+        <span class="hidden sm:inline font-medium">Exit</span>
+    </a>
+
+    <!-- Slide Counter (Fixed Bottom Right) -->
+    <div id="slide-counter" class="fixed bottom-4 right-4 z-50 text-lg font-bold text-gray-500 bg-black/20 px-3 py-1 rounded-lg"></div>
+
+    <script>
+        const container = document.getElementById('slide-container');
+        const counter = document.getElementById('slide-counter');
+        let index = 0;
+
+        // --- THE FUNNY DATA (UPDATED) ---
+        const slides = [
+            // Slide 1 (NEW: Image Opener)
+            { 
+                type: 'image', 
+                title: 'Operation: Urban Giggle', 
+                image: 'https://placehold.co/1200x800/10b981/000?text=Welcome+to+The+Future+City+of+Laughter', 
+                caption: 'Improving Our City... One Ridiculous Idea at a Time.' 
+            },
+
+            // Slide 2 (Title/Intro Text)
+            { type: 'title', title: 'The Mission Statement', content: 'Our goal is not efficiency, but maximum laughter and mild, non-threatening inconvenience.' },
+
+            // Slide 3: Traffic Text (UPDATED)
+            { 
+                type: 'text', 
+                title: 'Problem: Traffic Jams', 
+                content: 'Solution: The Mandatory Trip Approval Hotline. Before starting your car, you must call a city official, explain your route, and receive permission (which takes exactly 45 minutes).' 
+            },
+            
+            // Slide 4: Traffic Image (NEW)
+            { 
+                type: 'image', 
+                title: 'The Approval Process', 
+                image: 'https://placehold.co/1200x800/dc2626/fef9c3?text=Person+on+Hold+with+City+Hall+for+45+Minutes',
+                caption: 'Traffic is down 90%. Why? Nobody can leave their driveway.' 
+            },
+
+            // Slide 5: Potholes Text
+            { 
+                type: 'text', 
+                title: 'Problem: Potholes', 
+                content: 'Solution: We don\'t fill them. We designate them as "Micro-Community Swimming Pools" for squirrels. It\'s not road damage, it\'s an ecosystem.' 
+            },
+
+            // Slide 6: Potholes Image
+            { 
+                type: 'image', 
+                title: 'Pothole Paradise', 
+                image: 'https://placehold.co/1200x800/0f766e/ccfbf1?text=Duck+Swimming+in+a+Pothole',
+                caption: 'Nature is healing (and mildly confusing).' 
+            },
+
+            // Slide 7: Sidewalks Text
+            { 
+                type: 'text', 
+                title: 'Problem: Angry Pedestrians', 
+                content: 'Solution: Replace all concrete sidewalks with giant rolls of industrial-grade Bubble Wrap. It is physically impossible to be angry while popping bubbles.' 
+            },
+            
+            // Slide 8: Sidewalks Image (NEW)
+            { 
+                type: 'image', 
+                title: 'The Pop-Walk Zone', 
+                image: 'https://placehold.co/1200x800/6d28d9/ede9fe?text=Giant+Bubble+Wrap+Sidewalk',
+                caption: 'Please pop responsibly.' 
+            },
+
+            // Slide 9: Summary
+            { type: 'title', title: 'Vote For Me!', content: 'I promise to make the city weirder, louder, and slightly more confusing. Thank you.' },
+        ];
+
+        function render() {
+            const s = slides[index];
+            container.classList.remove('slide-fade-in');
+            
+            // Allow layout reflow
+            void container.offsetWidth; 
+
+            let html = '';
+            
+            if (s.type === 'title') {
+                html = `
+                    <h1 class="slide-title font-extrabold text-indigo-400 mb-6">${s.title}</h1>
+                    <p class="slide-content font-light text-gray-300 mx-auto max-w-4xl">${s.content}</p>
+                `;
+            } else if (s.type === 'text') {
+                html = `
+                    <h2 class="slide-title font-bold text-white mb-8">${s.title}</h2>
+                    <p class="slide-content font-medium text-gray-200 mx-auto max-w-5xl">${s.content}</p>
+                `;
+            } else if (s.type === 'image') {
+                html = `
+                    <h2 class="text-3xl sm:text-5xl font-bold text-white mb-6">${s.title}</h2>
+                    <div class="relative inline-block rounded-2xl overflow-hidden border-4 border-indigo-500 shadow-2xl max-w-full">
+                        <img src="${s.image}" alt="${s.title}" class="w-auto max-h-[50vh] object-contain bg-gray-800">
+                        <div class="bg-black/80 p-4 text-center">
+                            <p class="text-xl sm:text-2xl text-yellow-300 font-medium">${s.caption}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            container.classList.add('slide-fade-in');
+            counter.innerText = `${index + 1} / ${slides.length}`;
+        }
+
+        window.navigateSlide = function(dir) {
+            const next = index + dir;
+            if (next >= 0 && next < slides.length) {
+                index = next;
+                render();
+            }
+        };
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') navigateSlide(1);
+            if (e.key === 'ArrowLeft') navigateSlide(-1);
+            if (e.key === 'Escape') window.location.href = 'index.html';
+        });
+
+        // Initialize
+        render();
+
+    </script>
+</body>
+</html>
